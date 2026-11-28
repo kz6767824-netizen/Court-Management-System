@@ -118,11 +118,11 @@ export const lookupApi = {
 
 // ---- UC-02, 03, 05, 04, 10, 11 ----
 export const casesApi = {
-  register: (req: RegisterCaseRequest) => post<CaseDetail>('/cases', req),
+  register: (req: RegisterCaseRequest) => post<CaseSummary>('/cases', req),
   search: (params?: CaseSearchParams) => get<CaseSummary[]>('/cases', params as Query),
   get: (id: number) => get<CaseDetail>(`/cases/${id}`),
   allowedTransitions: (id: number) => get<CaseStatus[]>(`/cases/${id}/allowed-transitions`),
-  updateStatus: (id: number, req: StatusChangeRequest) => patch<CaseDetail>(`/cases/${id}/status`, req),
+  updateStatus: (id: number, req: StatusChangeRequest) => patch<CaseSummary>(`/cases/${id}/status`, req),
   history: (id: number) => get<HistoryEntry[]>(`/cases/${id}/history`),
   progress: (id: number) => get<CaseProgress>(`/cases/${id}/progress`),
   myCases: () => get<CaseSummary[]>('/me/cases'),

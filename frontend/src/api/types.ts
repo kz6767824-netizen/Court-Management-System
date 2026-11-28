@@ -127,12 +127,19 @@ export interface HistoryEntry {
   description: string
   resultingStatus?: CaseStatus | null
 }
+export interface HearingOutcomeView { outcomeType: string; details?: string | null; recordedAt: string }
+export interface HearingView extends Hearing { outcome?: HearingOutcomeView | null }
+/** GET /api/cases/{id}/progress: everything the case detail screen needs in one call (UC-03, 05, 10). */
 export interface CaseProgress {
   caseId: number
   caseNumber: string
+  caseType: string
+  title: string
+  description?: string | null
+  filingDate: string
   status: CaseStatus
   judge?: string | null
-  counsel?: string[]
-  hearings: Hearing[]
+  parties: CaseParty[] // each party carries its current counsel name
+  hearings: HearingView[]
   history: HistoryEntry[]
 }
