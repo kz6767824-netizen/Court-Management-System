@@ -5,8 +5,13 @@ spring:
     username: sa
     password: ""
   flyway:
-    # db/dev holds dev-only migrations such as V30__seed_demo_data.sql (k2)
+    # db/dev holds dev-only migrations such as V30__seed_demo_data.sql
     locations: classpath:db/migration,classpath:db/dev
   h2:
     console:
       enabled: false
+
+app:
+  jwt:
+    # DEV ONLY throw-away key. Never reuse it anywhere real; prod reads JWT_SECRET.
+    secret: dev-only-jwt-secret-change-me-0123456789abcdef
