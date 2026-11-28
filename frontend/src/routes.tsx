@@ -5,6 +5,10 @@
 import type { ReactElement } from 'react'
 import type { Role } from './api/types'
 import { ComingSoon } from './pages/ComingSoon'
+import { CaseDetailPage } from './features/cases/CaseDetailPage'
+import { MyCasesPage } from './features/cases/MyCasesPage'
+import { RegisterCasePage } from './features/cases/RegisterCasePage'
+import { SearchCasesPage } from './features/cases/SearchCasesPage'
 
 export interface AppRoute {
   path: string
@@ -35,7 +39,7 @@ export const appRoutes: AppRoute[] = [
   {
     path: '/cases/new', roles: ['CLERK'], title: 'Register New Case', uc: 'UC-02',
     card: 'File a new case with its parties',
-    element: <ComingSoon title="Register New Case" uc="UC-02" />,
+    element: <RegisterCasePage />,
   },
   {
     path: '/hearings/new', roles: ['CLERK'], title: 'Schedule Hearing', uc: 'UC-06',
@@ -64,17 +68,17 @@ export const appRoutes: AppRoute[] = [
   {
     path: '/my-cases', roles: ALL, title: 'My Cases', uc: 'UC-10 / UC-11',
     card: 'Cases assigned to you or involving you, with next hearing and status',
-    element: <ComingSoon title="My Cases" uc="UC-10 / UC-11" />,
+    element: <MyCasesPage />,
   },
   {
     path: '/cases', roles: ALL, title: 'Search Cases', uc: 'UC-03',
     card: 'Search and open cases you are allowed to see',
-    element: <ComingSoon title="Search Cases" uc="UC-03" />,
+    element: <SearchCasesPage />,
   },
   {
     // case detail: status update (UC-05) for CLERK/JUDGE, progress and history (UC-10) for all
     path: '/cases/:id', roles: ALL, title: 'Case Details', uc: 'UC-03 / UC-05 / UC-10',
-    element: <ComingSoon title="Case Details" uc="UC-03 / UC-05 / UC-10" />,
+    element: <CaseDetailPage />,
   },
   {
     path: '/cause-lists', roles: ALL, title: 'Cause List', uc: 'UC-08',
