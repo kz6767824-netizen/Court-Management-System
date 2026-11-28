@@ -1,7 +1,7 @@
 // Typed API client for the e-Judiciary REST contract (docs/ARCHITECTURE.md §4).
 // SHARED FILE: change only via a PR labelled `shared`.
 import type {
-  AdjournRequest, ApiErrorBody, AssignCounselRequest, AssignJudgeRequest, CaseDetail, CaseProgress,
+  AdjournRequest, ApiErrorBody, AssignCounselRequest, AssignJudgeRequest, CaseProgress,
   CaseSearchParams, CaseSummary, CauseList, CreateUserRequest, CurrentUser, Hearing, LoginRequest,
   LoginResponse, LookupItem, LookupKind, ProposeHearingRequest, RecordOutcomeRequest,
   RegisterCaseRequest, RescheduleRequest, Role, StatusChangeRequest, UpdateUserRequest, UserSummary,
@@ -120,7 +120,7 @@ export const lookupApi = {
 export const casesApi = {
   register: (req: RegisterCaseRequest) => post<CaseSummary>('/cases', req),
   search: (params?: CaseSearchParams) => get<CaseSummary[]>('/cases', params as Query),
-  get: (id: number) => get<CaseDetail>(`/cases/${id}`),
+  get: (id: number) => get<CaseProgress>(`/cases/${id}`),
   allowedTransitions: (id: number) => get<CaseStatus[]>(`/cases/${id}/allowed-transitions`),
   updateStatus: (id: number, req: StatusChangeRequest) => patch<CaseSummary>(`/cases/${id}/status`, req),
   history: (id: number) => get<HistoryEntry[]>(`/cases/${id}/history`),
