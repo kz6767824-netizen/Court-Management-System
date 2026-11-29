@@ -5,6 +5,7 @@
 import type { ReactElement } from 'react'
 import type { Role } from './api/types'
 import { ComingSoon } from './pages/ComingSoon'
+import { AssignmentPage } from './features/assignment/AssignmentPage'
 import { CaseDetailPage } from './features/cases/CaseDetailPage'
 import { MyCasesPage } from './features/cases/MyCasesPage'
 import { RegisterCasePage } from './features/cases/RegisterCasePage'
@@ -32,7 +33,7 @@ export const appRoutes: AppRoute[] = [
   {
     path: '/admin/assignments', roles: ['ADMIN'], title: 'Assign Judge & Lawyer', uc: 'UC-04',
     card: 'Assign a judge and counsel to a case',
-    element: <ComingSoon title="Assign Judge & Lawyer" uc="UC-04" />,
+    element: <AssignmentPage />,
   },
 
   // --- Court Clerk ---
