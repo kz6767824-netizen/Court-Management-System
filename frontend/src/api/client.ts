@@ -3,7 +3,7 @@
 import type {
   AdjournRequest, ApiErrorBody, AssignCounselRequest, AssignJudgeRequest, CaseProgress,
   CaseSearchParams, CaseSummary, CauseList, CreateUserRequest, CurrentUser, Hearing, LoginRequest,
-  LoginResponse, LookupItem, LookupKind, ProposeHearingRequest, RecordOutcomeRequest,
+  LoginResponse, LookupItem, LookupKind, ProfileFields, ProposeHearingRequest, RecordOutcomeRequest,
   RegisterCaseRequest, RescheduleRequest, Role, StatusChangeRequest, UpdateUserRequest, UserSummary,
   CaseStatus, HistoryEntry, HearingListParams,
 } from './types'
@@ -109,7 +109,8 @@ export const usersApi = {
   list: (role?: Role) => get<UserSummary[]>('/users', { role }),
   create: (req: CreateUserRequest) => post<UserSummary>('/users', req),
   update: (id: number, req: UpdateUserRequest) => put<UserSummary>(`/users/${id}`, req),
-  changeRole: (id: number, role: Role) => patch<UserSummary>(`/users/${id}/role`, { role }),
+  changeRole: (id: number, role: Role, profile: ProfileFields = {}) =>
+    patch<UserSummary>(`/users/${id}/role`, { role, ...profile }),
   deactivate: (id: number) => patch<UserSummary>(`/users/${id}/deactivate`),
 }
 export const lookupApi = {

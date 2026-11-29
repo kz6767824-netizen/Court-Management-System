@@ -11,6 +11,7 @@ import { ManageHearingsPage } from './features/hearings/ManageHearingsPage'
 import { PendingHearingsPage } from './features/hearings/PendingHearingsPage'
 import { RecordOutcomePage } from './features/hearings/RecordOutcomePage'
 import { ScheduleHearingPage } from './features/hearings/ScheduleHearingPage'
+import { UsersPage } from './features/users/UsersPage'
 import { CaseDetailPage } from './features/cases/CaseDetailPage'
 import { MyCasesPage } from './features/cases/MyCasesPage'
 import { RegisterCasePage } from './features/cases/RegisterCasePage'
@@ -33,7 +34,7 @@ export const appRoutes: AppRoute[] = [
   {
     path: '/admin/users', roles: ['ADMIN'], title: 'Manage Users & Roles', uc: 'UC-12',
     card: 'Create, update, deactivate accounts and assign roles',
-    element: <ComingSoon title="Manage Users & Roles" uc="UC-12" />,
+    element: <UsersPage />,
   },
   {
     path: '/admin/assignments', roles: ['ADMIN'], title: 'Assign Judge & Lawyer', uc: 'UC-04',
