@@ -50,6 +50,8 @@ export interface CreateUserRequest {
   address?: string
 }
 export type UpdateUserRequest = Partial<Omit<CreateUserRequest, 'role' | 'username'>>
+/** The role-specific profile fields only (sent with PATCH /users/{id}/role when the user never held that role). */
+export type ProfileFields = Omit<CreateUserRequest, 'username' | 'password' | 'displayName' | 'contactNo' | 'role'>
 
 export interface LookupItem { id: number; name: string; number: string }
 export type LookupKind = 'judges' | 'lawyers' | 'litigants'
