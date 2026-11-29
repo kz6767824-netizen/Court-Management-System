@@ -116,10 +116,10 @@ class SchemaMigrationTest {
 
     @Test
     void numberSequenceIsKeyedByPrefixAndYear() {
-        jdbc.update("INSERT INTO number_sequence (seq_prefix, seq_year, last_number) VALUES ('CASE', 2026, 1)");
-        jdbc.update("INSERT INTO number_sequence (seq_prefix, seq_year, last_number) VALUES ('CASE', 2027, 1)");
+        jdbc.update("INSERT INTO number_sequence (seq_prefix, seq_year, last_number) VALUES ('SCHEMATEST', 2026, 1)");
+        jdbc.update("INSERT INTO number_sequence (seq_prefix, seq_year, last_number) VALUES ('SCHEMATEST', 2027, 1)");
         assertThatThrownBy(() -> jdbc.update(
-                "INSERT INTO number_sequence (seq_prefix, seq_year, last_number) VALUES ('CASE', 2026, 2)"))
+                "INSERT INTO number_sequence (seq_prefix, seq_year, last_number) VALUES ('SCHEMATEST', 2026, 2)"))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
