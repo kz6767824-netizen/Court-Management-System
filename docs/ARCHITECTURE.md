@@ -143,7 +143,7 @@ Roles: ADMIN, CLERK, JUDGE, LAWYER, LITIGANT. Errors: HTTP 4xx/5xx with
 |---|---|---|---|
 | 01 | POST /api/auth/login `{username,password,role}` → `{token,userId,displayName,role}` | public | 401 if bad creds or role ≠ account role; inactive user denied |
 | 01 | GET /api/auth/me | any | current user + role |
-| 12 | GET /api/users?role= · POST /api/users · PUT /api/users/{id} · PATCH /api/users/{id}/role · PATCH /api/users/{id}/deactivate | ADMIN | create takes role-specific profile fields |
+| 12 | GET /api/users?role= · POST /api/users · PUT /api/users/{id} · PATCH /api/users/{id}/role `{role, + profile fields if the user never held that role}` · PATCH /api/users/{id}/deactivate | ADMIN | create takes role-specific profile fields (ADMIN adminId; CLERK employeeId; JUDGE judgeNumber; LAWYER barNumber; LITIGANT litigantNumber + nationalId). 422 invalid, 409 duplicate username/profile number. Role change keeps the old profile row and is refused with 409 for self, same role, or a judge/lawyer/litigant still attached to a case (D9). Deactivate: 409 for own account |
 | 12/04 | GET /api/lookup/{judges\|lawyers\|litigants} | ADMIN, CLERK | id + name + number, for dropdowns |
 | 02 | POST /api/cases `{caseType,title,description,filingDate,parties:[{litigantId,partyRole,lawyerId?}]}` → case incl. `caseNumber` | CLERK | needs ≥1 PLAINTIFF and ≥1 DEFENDANT; writes REGISTRATION history; initial status FILED |
 | 03 | GET /api/cases?caseNumber=&caseType=&status=&party=&from=&to= | any | results scoped by role (§6) |

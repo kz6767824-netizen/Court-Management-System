@@ -11,4 +11,7 @@ public interface JudgeAssignmentRepository extends JpaRepository<JudgeAssignment
     Optional<JudgeAssignment> findByCourtCaseIdAndEndedOnIsNull(Long caseId);
 
     List<JudgeAssignment> findByCourtCaseIdOrderByAssignedOnAscIdAsc(Long caseId);
+
+    /** UC-12: true while the judge holds the current assignment of any case. */
+    boolean existsByJudgeIdAndEndedOnIsNull(Long judgeId);
 }

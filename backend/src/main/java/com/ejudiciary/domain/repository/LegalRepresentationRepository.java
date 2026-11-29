@@ -17,4 +17,7 @@ public interface LegalRepresentationRepository extends JpaRepository<LegalRepres
 
     @Query("select lr from LegalRepresentation lr where lr.caseParty.courtCase.id = :caseId and lr.endsOn is null")
     List<LegalRepresentation> findCurrentByCaseId(@Param("caseId") Long caseId);
+
+    /** UC-12: true while the lawyer is the current counsel of any party. */
+    boolean existsByLawyerIdAndEndsOnIsNull(Long lawyerId);
 }
