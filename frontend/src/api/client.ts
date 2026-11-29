@@ -5,7 +5,7 @@ import type {
   CaseSearchParams, CaseSummary, CauseList, CreateUserRequest, CurrentUser, Hearing, LoginRequest,
   LoginResponse, LookupItem, LookupKind, ProposeHearingRequest, RecordOutcomeRequest,
   RegisterCaseRequest, RescheduleRequest, Role, StatusChangeRequest, UpdateUserRequest, UserSummary,
-  CaseStatus, HistoryEntry,
+  CaseStatus, HistoryEntry, HearingListParams,
 } from './types'
 
 const BASE_URL: string = (import.meta.env.VITE_API_URL as string | undefined) ?? ''
@@ -136,6 +136,8 @@ export const hearingsApi = {
     get<string[]>('/hearings/available-slots', { caseId, from, to }),
   propose: (req: ProposeHearingRequest) => post<Hearing>('/hearings', req),
   pending: () => get<Hearing[]>('/hearings/pending'),
+  list: (params?: HearingListParams) => get<Hearing[]>('/hearings', params as Query),
+  get: (id: number) => get<Hearing>(`/hearings/${id}`),
   approve: (id: number) => post<Hearing>(`/hearings/${id}/approve`),
   reschedule: (id: number, req: RescheduleRequest) => patch<Hearing>(`/hearings/${id}/reschedule`, req),
   adjourn: (id: number, req: AdjournRequest) => patch<Hearing>(`/hearings/${id}/adjourn`, req),

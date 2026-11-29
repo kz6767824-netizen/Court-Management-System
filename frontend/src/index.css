@@ -121,3 +121,20 @@ th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: u
 @media (max-width: 700px) {
   .grid-2, .grid-3, .party-row { grid-template-columns: 1fr; }
 }
+
+/* hearings and cause list */
+.badge-pending { background: #fff3d6; color: #7a5200; }
+.badge-scheduled { background: #e3eefb; color: #1b4b82; }
+.badge-adjourned { background: #fde6e3; color: #8a2c1f; }
+.badge-completed { background: #e0f3e7; color: #17502a; }
+.badge-published { background: #e0f3e7; color: #17502a; }
+.badge-draft { background: #fff3d6; color: #7a5200; }
+.slot-day { margin: 0.8rem 0 0.3rem; font-weight: 600; }
+.slot-grid { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.slot-btn { background: #fff; color: var(--text, #1d2433); border: 1px solid var(--border); padding: 0.3rem 0.7rem; }
+.slot-btn.selected { background: #1b4b82; color: #fff; border-color: #1b4b82; }
+.actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.8rem; }
+.subpanel { border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-top: 1rem; }
+@media print {
+  .topbar, .no-print { display: none !important; }
+}

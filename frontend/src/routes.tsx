@@ -6,6 +6,11 @@ import type { ReactElement } from 'react'
 import type { Role } from './api/types'
 import { ComingSoon } from './pages/ComingSoon'
 import { AssignmentPage } from './features/assignment/AssignmentPage'
+import { CauseListPage } from './features/causelist/CauseListPage'
+import { ManageHearingsPage } from './features/hearings/ManageHearingsPage'
+import { PendingHearingsPage } from './features/hearings/PendingHearingsPage'
+import { RecordOutcomePage } from './features/hearings/RecordOutcomePage'
+import { ScheduleHearingPage } from './features/hearings/ScheduleHearingPage'
 import { CaseDetailPage } from './features/cases/CaseDetailPage'
 import { MyCasesPage } from './features/cases/MyCasesPage'
 import { RegisterCasePage } from './features/cases/RegisterCasePage'
@@ -45,24 +50,24 @@ export const appRoutes: AppRoute[] = [
   {
     path: '/hearings/new', roles: ['CLERK'], title: 'Schedule Hearing', uc: 'UC-06',
     card: 'Propose a hearing slot for a case',
-    element: <ComingSoon title="Schedule Hearing" uc="UC-06" />,
+    element: <ScheduleHearingPage />,
   },
   {
     path: '/hearings/manage', roles: ['CLERK'], title: 'Reschedule / Adjourn Hearing', uc: 'UC-07',
     card: 'Move or adjourn an existing hearing',
-    element: <ComingSoon title="Reschedule / Adjourn Hearing" uc="UC-07" />,
+    element: <ManageHearingsPage />,
   },
 
   // --- Judge ---
   {
     path: '/hearings/pending', roles: ['JUDGE'], title: 'Pending Hearings', uc: 'UC-06',
     card: 'Approve hearings proposed by the clerk',
-    element: <ComingSoon title="Pending Hearings" uc="UC-06" />,
+    element: <PendingHearingsPage />,
   },
   {
-    path: '/hearings/outcome', roles: ['JUDGE'], title: 'Record Hearing Outcome', uc: 'UC-09',
-    card: 'Record the outcome of a hearing',
-    element: <ComingSoon title="Record Hearing Outcome" uc="UC-09" />,
+    path: '/hearings/outcome', roles: ['JUDGE', 'CLERK'], title: 'Record Hearing Outcome', uc: 'UC-09',
+    card: 'Record the outcome of a scheduled hearing',
+    element: <RecordOutcomePage />,
   },
 
   // --- Everyone ---
@@ -84,6 +89,6 @@ export const appRoutes: AppRoute[] = [
   {
     path: '/cause-lists', roles: ALL, title: 'Cause List', uc: 'UC-08',
     card: 'Daily cause list (clerks generate and publish)',
-    element: <ComingSoon title="Cause List" uc="UC-08" />,
+    element: <CauseListPage />,
   },
 ]
