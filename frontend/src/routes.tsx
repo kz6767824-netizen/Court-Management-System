@@ -4,7 +4,6 @@
 // without telling the monitor. Entries with `card` appear on the role dashboard.
 import type { ReactElement } from 'react'
 import type { Role } from './api/types'
-import { ComingSoon } from './pages/ComingSoon'
 import { AssignmentPage } from './features/assignment/AssignmentPage'
 import { CauseListPage } from './features/causelist/CauseListPage'
 import { ManageHearingsPage } from './features/hearings/ManageHearingsPage'
