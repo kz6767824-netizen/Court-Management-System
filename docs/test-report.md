@@ -293,79 +293,79 @@ API rows can be run with the browser (network tab) or any HTTP client with the t
 
 | ID | Gap to check by hand | Actual | Result |
 |---|---|---|---|
-| TC-01-10 | no test stops the database | | NOT RUN |
-| TC-01-11 | UserApiTest#listsAllUsersOrByRole_withoutPasswordHash; UserApiTest#createdPasswordIsBcryptedNeverReturned_andTheAccountCanLogIn; GlobalExceptionHandlerTest#databaseConstraintViolationIs409AndLeaksNoSql | | NOT RUN |
-| TC-02-04 | counsel is optional there); confirm no representation rows by hand | | NOT RUN |
-| TC-02-05 | missing title only | | NOT RUN |
-| TC-02-06 | date only; length limits and unknown caseType not checked | | NOT RUN |
-| TC-02-08 | unknown litigant; non-litigant user not checked | | NOT RUN |
+| TC-01-10 | Ext 8c: make the database unavailable (stop it or force a repository failure) and call login. Already automated: GlobalExceptionHandlerTest#unexpectedErrorIs500AndHidesTheInternalMessage (no test stops the database) | | NOT RUN |
+| TC-01-11 | Inspect login, /me and error responses. Already automated: UserApiTest#listsAllUsersOrByRole_withoutPasswordHash; UserApiTest#createdPasswordIsBcryptedNeverReturned_andTheAccountCanLogIn; GlobalExceptionHandlerTest#databaseConstraintViolationIs409AndLeaksNoSql | | NOT RUN |
+| TC-02-04 | Main 7: register with no lawyer for any party (counsel is optional). Already automated: CasesApiTest#register_secondCaseGetsNextNumber (counsel is optional there); confirm no representation rows by hand | | NOT RUN |
+| TC-02-05 | Ext 3a: omit caseType, then title, then filingDate. Already automated: CasesApiTest#register_rejectsUnknownLitigantAndDuplicateAndMissingTitle (missing title only) | | NOT RUN |
+| TC-02-06 | Ext 3b: send an invalid filingDate format, a title over 200 characters, a description over 2000 characters, and an unknown caseType. Already automated: CasesApiTest#register_rejectsFutureFilingDate (date only; length limits and unknown caseType not checked) | | NOT RUN |
+| TC-02-08 | Ext 5a: send a litigantId that does not exist, and one that belongs to a non-litigant user. Already automated: CasesApiTest#register_rejectsUnknownLitigantAndDuplicateAndMissingTitle (unknown litigant; non-litigant user not checked) | | NOT RUN |
 | TC-02-10 | Ext 5a: send a lawyerId that is not a LAWYER account. | | NOT RUN |
-| TC-02-12 | rollback proven at history level, not by forcing a failure inside registration | | NOT RUN |
-| TC-03-03 | CasesApiTest#caseDetail_forbiddenOutsideScope_notFoundWhenMissing; FullFlowIntegrationTest#registerAssignSchedule... | | NOT RUN |
+| TC-02-12 | Ext 9b: force a failure after the case row is saved (e.g. during the history write). Already automated: CaseHistoryTransactionTest#theChangeAndItsHistoryRollBackTogether (rollback proven at history level, not by forcing a failure inside registration) | | NOT RUN |
+| TC-03-03 | Main 8-9: GET /api/cases/{id} as CLERK and as ADMIN. Already automated: CasesApiTest#caseDetail_forbiddenOutsideScope_notFoundWhenMissing; FullFlowIntegrationTest#registerAssignSchedule... | | NOT RUN |
 | TC-03-04 | Ext 3a: send from later than to, and an invalid status value. | | NOT RUN |
-| TC-03-05 | empty result not asserted separately | | NOT RUN |
-| TC-03-08 | CasesApiTest#search_isScopedByRole | | NOT RUN |
-| TC-03-10 | AssignmentApiTest#reassign_endsPreviousAndMovesOnlyOpenFutureHearings; AssignmentApiTest#assignedJudgeNowSeesTheCase | | NOT RUN |
-| TC-04-08 | CaseHistoryTransactionTest#theChangeAndItsHistoryRollBackTogether | | NOT RUN |
-| TC-04-15 | FullFlowIntegrationTest#reassigningTheJudgeMovesOpenHearings_andJudge2CanThenApproveThem; AssignmentApiTest#assignedJudgeNowSeesTheCase | | NOT RUN |
-| TC-05-01 | rule only; endpoint not called | | NOT RUN |
-| TC-05-04 | all legal pairs); CasesApiTest#clerkChangesStatus_validTransitionWritesHistory_invalidIs409 (one API path | | NOT RUN |
-| TC-05-06 | CasesApiTest#status_requiresReasonAndAllowedRole | | NOT RUN |
+| TC-03-05 | Ext 5a: search with a case number that does not exist. Already automated: CasesApiTest#search_filtersByCaseNumberStatusPartyAndType (empty result not asserted separately) | | NOT RUN |
+| TC-03-08 | Search by the case number of a case outside the caller's scope (as LITIGANT). Already automated: CasesApiTest#search_isScopedByRole | | NOT RUN |
+| TC-03-10 | Judge who held a case earlier (assignment ended_on set) searches and opens that case. Already automated: AssignmentApiTest#reassign_endsPreviousAndMovesOnlyOpenFutureHearings; AssignmentApiTest#assignedJudgeNowSeesTheCase | | NOT RUN |
+| TC-04-08 | Ext 8a: force a failure while the new assignment is saved. Already automated: CaseHistoryTransactionTest#theChangeAndItsHistoryRollBackTogether | | NOT RUN |
+| TC-04-15 | After assigning a new judge and new counsel, run UC-11 as the old and new judge and lawyer. Already automated: FullFlowIntegrationTest#reassigningTheJudgeMovesOpenHearings_andJudge2CanThenApproveThem; AssignmentApiTest#assignedJudgeNowSeesTheCase | | NOT RUN |
+| TC-05-01 | Main 1-2: GET /api/cases/{id}/allowed-transitions for a FILED case as CLERK. Already automated: CaseStatusRulesTest#allowedFrom_listsExactlyTheLegalTargets (rule only; endpoint not called) | | NOT RUN |
+| TC-05-04 | Run each legal transition: FILED to IN_PROGRESS, IN_PROGRESS to JUDGMENT_RESERVED, IN_PROGRESS to DISPOSED, JUDGMENT_RESERVED to DISPOSED, DISPOSED to CLOSED. Already automated: CaseStatusRulesTest#shortcutFromInProgressToDisposedIsLegal and others (all legal pairs); CasesApiTest#clerkChangesStatus_validTransitionWritesHistory_invalidIs409 (one API path) | | NOT RUN |
+| TC-05-06 | Ext 4: send a status value that does not exist, and a missing newStatus. Already automated: CasesApiTest#status_requiresReasonAndAllowedRole | | NOT RUN |
 | TC-05-07 | Send a reason longer than 500 characters. | | NOT RUN |
-| TC-05-11 | CaseHistoryTransactionTest#theChangeAndItsHistoryRollBackTogether | | NOT RUN |
+| TC-05-11 | Ext 6a: force a failure after the status is changed but before commit. Already automated: CaseHistoryTransactionTest#theChangeAndItsHistoryRollBackTogether | | NOT RUN |
 | TC-05-12 | Update the status of a case id that does not exist. | | NOT RUN |
-| TC-06-04 | HearingsApiTest#pending_aClerkSeesAllPendingHearings; HearingsApiTest#list_clerkSeesEverythingJudgeSeesOwnCasesOnly | | NOT RUN |
-| TC-06-11 | DB guarantees it; no two-thread test | | NOT RUN |
-| TC-06-13 | SCHEDULED only; ADJOURNED and COMPLETED covered by HearingStatusRulesTest | | NOT RUN |
-| TC-06-16 | DISPOSED only, CLOSED not run | | NOT RUN |
-| TC-06-17 | DISPOSED only | | NOT RUN |
-| TC-06-21 | CaseHistoryTransactionTest#theChangeAndItsHistoryRollBackTogether | | NOT RUN |
-| TC-06-22 | HearingsApiTest#availableSlots_rules | | NOT RUN |
+| TC-06-04 | Main 11: GET /api/hearings/pending as the case's JUDGE. Already automated: HearingsApiTest#pending_aClerkSeesAllPendingHearings; HearingsApiTest#list_clerkSeesEverythingJudgeSeesOwnCasesOnly | | NOT RUN |
+| TC-06-11 | Ext 6a (race): send two proposals for the same judge and slot at the same time. Already automated: SchemaMigrationTest#judgeCannotHaveTwoHearingsAtTheSameTime (DB guarantees it; no two-thread test) | | NOT RUN |
+| TC-06-13 | Approve a hearing that is already SCHEDULED, ADJOURNED or COMPLETED. Already automated: HearingsApiTest#approve_twiceIs409_andUnknownIs404 (SCHEDULED only; ADJOURNED and COMPLETED covered by HearingStatusRulesTest) | | NOT RUN |
+| TC-06-16 | Decision D4: propose a hearing for a DISPOSED case and for a CLOSED case. Already automated: HearingsApiTest#propose_onDisposedCaseIs409 (DISPOSED only, CLOSED not run) | | NOT RUN |
+| TC-06-17 | Decision D4: approve a PENDING hearing whose case has become DISPOSED or CLOSED. Already automated: HearingsApiTest#approve_onDisposedCaseIs409 (DISPOSED only) | | NOT RUN |
+| TC-06-21 | Force a failure while the history entry is written during proposal and during approval. Already automated: CaseHistoryTransactionTest#theChangeAndItsHistoryRollBackTogether | | NOT RUN |
+| TC-06-22 | Send available-slots with from later than to, and for a case without a judge. Already automated: HearingsApiTest#availableSlots_rules | | NOT RUN |
 | TC-06-23 | Send a venue longer than 60 characters. | | NOT RUN |
-| TC-06-25 | the scenario that exposed D10); no dedicated test | | NOT RUN |
-| TC-07-05 | SchemaMigrationTest#adjournedHearingsWithoutADateNeverConflict; HearingsApiTest#adjourn_clearsTheDate_thenRescheduleBringsItBackToScheduled | | NOT RUN |
-| TC-07-10 | DISPOSED only | | NOT RUN |
-| TC-07-11 | DISPOSED only | | NOT RUN |
-| TC-07-13 | HearingsApiTest#reschedule_rules; HearingsApiTest#adjourn_rules | | NOT RUN |
-| TC-07-14 | approve only; reschedule/adjourn 404 not shown by name | | NOT RUN |
-| TC-07-16 | HearingsApiTest#reschedule_pendingHearingStaysPending_D1; HearingsApiTest#reschedule_scheduledHearingStaysScheduledAndHistoryKeepsTheOldDate | | NOT RUN |
-| TC-07-17 | CaseHistoryTransactionTest#theChangeAndItsHistoryRollBackTogether | | NOT RUN |
-| TC-07-18 | DB level only | | NOT RUN |
-| TC-07-19 | one reschedule, not three | | NOT RUN |
+| TC-06-25 | Decision D10: a hearing at 10:00 is COMPLETED. For the same judge, ask for available slots and propose 10:00 again. Already automated: FullFlowIntegrationTest#registerAssignScheduleApproveCauseListOutcomeAdjournStatusThenLitigantSeesProgress (the scenario that exposed D10); no dedicated test | | NOT RUN |
+| TC-07-05 | After adjourning a hearing, propose a new hearing for the same judge at the old slot. Already automated: SchemaMigrationTest#adjournedHearingsWithoutADateNeverConflict; HearingsApiTest#adjourn_clearsTheDate_thenRescheduleBringsItBackToScheduled | | NOT RUN |
+| TC-07-10 | Decision D4: reschedule a hearing whose case is DISPOSED or CLOSED. Already automated: HearingsApiTest#reschedule_onDisposedCaseIs409_D4 (DISPOSED only) | | NOT RUN |
+| TC-07-11 | Adjourn a SCHEDULED hearing whose case is DISPOSED or CLOSED. (Assumption: adjourn stays allowed so a date can still be cancelled.) Already automated: HearingsApiTest#adjourn_isStillAllowedOnADisposedCase_D8 (DISPOSED only) | | NOT RUN |
+| TC-07-13 | Send reschedule or adjourn without a reason. Already automated: HearingsApiTest#reschedule_rules; HearingsApiTest#adjourn_rules | | NOT RUN |
+| TC-07-14 | Reschedule or adjourn a hearing id that does not exist. Already automated: HearingsApiTest#approve_twiceIs409_andUnknownIs404 (approve only; reschedule/adjourn 404 not shown by name) | | NOT RUN |
+| TC-07-16 | Ext 7a: the judge asks for a change. The clerk reschedules the PENDING or SCHEDULED hearing again. Already automated: HearingsApiTest#reschedule_pendingHearingStaysPending_D1; HearingsApiTest#reschedule_scheduledHearingStaysScheduledAndHistoryKeepsTheOldDate | | NOT RUN |
+| TC-07-17 | Ext 8a: force a failure while the hearing or its history entry is saved. Already automated: CaseHistoryTransactionTest#theChangeAndItsHistoryRollBackTogether | | NOT RUN |
+| TC-07-18 | Two clerks reschedule two different hearings of the same judge into the same slot at the same time. Already automated: SchemaMigrationTest#judgeCannotHaveTwoHearingsAtTheSameTime (DB level only) | | NOT RUN |
+| TC-07-19 | Reschedule the same hearing three times, then read the case history. Already automated: HearingsApiTest#reschedule_scheduledHearingStaysScheduledAndHistoryKeepsTheOldDate (one reschedule, not three) | | NOT RUN |
 | TC-08-04 | Ext 7a: generate for a second date after the first. | | NOT RUN |
-| TC-08-08 | time order only | | NOT RUN |
+| TC-08-08 | Two hearings at the same time for different judges. Already automated: CauseListApiTest#generate_listsOnlyScheduledHearingsOfThatDateInTimeOrder (time order only) | | NOT RUN |
 | TC-08-09 | Send a missing date and a malformed date. | | NOT RUN |
 | TC-08-10 | Ext 4a: force a failure while the entries are saved. | | NOT RUN |
-| TC-08-14 | publish twice; unknown id not asserted by name | | NOT RUN |
-| TC-08-15 | same list number on regeneration | | NOT RUN |
-| TC-09-02 | three types not each asserted | | NOT RUN |
-| TC-09-03 | HearingsApiTest#outcome_rules | | NOT RUN |
-| TC-09-04 | HearingsApiTest#outcome_rules | | NOT RUN |
-| TC-09-06 | HearingsApiTest#outcome_rules; HearingStatusRulesTest | | NOT RUN |
-| TC-09-07 | HearingsApiTest#outcome_rules; list_andGet_accessRules | | NOT RUN |
+| TC-08-14 | Publish a list id that does not exist. Publish the same list twice. Already automated: CauseListApiTest#publish_thenGenerateOrPublishAgainIs409 (publish twice; unknown id not asserted by name) | | NOT RUN |
+| TC-08-15 | Read list_number values after several generations. Already automated: CauseListApiTest#generate_twiceBeforePublishingKeepsTheSameListAndRefreshesTheEntries (same list number on regeneration) | | NOT RUN |
+| TC-09-02 | Record outcomes of type NEXT_DATE_GIVEN, JUDGMENT_RESERVED and DISPOSED on three hearings. Already automated: HearingsApiTest#outcome_rules; judgeRecordsOutcome_hearingCompletedHistoryAndProgressShowIt (three types not each asserted) | | NOT RUN |
+| TC-09-03 | Ext 3a: omit outcomeType. Already automated: HearingsApiTest#outcome_rules | | NOT RUN |
+| TC-09-04 | Ext 4a: send an unknown outcomeType and details longer than 2000 characters. Already automated: HearingsApiTest#outcome_rules | | NOT RUN |
+| TC-09-06 | Record an outcome for a PENDING, ADJOURNED and COMPLETED hearing. Already automated: HearingsApiTest#outcome_rules; HearingStatusRulesTest | | NOT RUN |
+| TC-09-07 | As a JUDGE who is not assigned to the case (CaseAccessService). Already automated: HearingsApiTest#outcome_rules; list_andGet_accessRules | | NOT RUN |
 | TC-09-12 | Record an outcome for a hearing id that does not exist. | | NOT RUN |
-| TC-09-13 | CaseHistoryTransactionTest#theChangeAndItsHistoryRollBackTogether | | NOT RUN |
+| TC-09-13 | Ext 6a: force a failure after the outcome row is saved. Already automated: CaseHistoryTransactionTest#theChangeAndItsHistoryRollBackTogether | | NOT RUN |
 | TC-09-14 | Try PUT, PATCH and DELETE on an outcome. | | NOT RUN |
 | TC-09-16 | Record a JUDGMENT_RESERVED or DISPOSED outcome, then read the case status. | | NOT RUN |
 | TC-10-04 | Ext 2a: call /api/me/cases as a litigant with no cases. | | NOT RUN |
-| TC-10-05 | CasesApiTest#caseDetail_forbiddenOutsideScope_notFoundWhenMissing; FullFlowIntegrationTest#everyEndpointRefusesTheWrongRolesAndAnonymousCallers | | NOT RUN |
+| TC-10-05 | Ext 4a: as LITIGANT and as LAWYER, request progress for a case where they are not involved. Already automated: CasesApiTest#caseDetail_forbiddenOutsideScope_notFoundWhenMissing; FullFlowIntegrationTest#everyEndpointRefusesTheWrongRolesAndAnonymousCallers | | NOT RUN |
 | TC-10-06 | Ext 5a: request progress for a case id that does not exist. | | NOT RUN |
-| TC-10-07 | no PUT/PATCH/DELETE on progress exists: confirmed by 405 handler test GlobalExceptionHandlerTest#wrongHttpMethodIs405InTheSameShape | | NOT RUN |
+| TC-10-07 | Main 9: send POST, PUT, PATCH and DELETE to the progress endpoint. Already automated: FullFlowIntegrationTest#everyEndpointRefusesTheWrongRolesAndAnonymousCallers (no PUT/PATCH/DELETE on progress exists: confirmed by 405 handler test GlobalExceptionHandlerTest#wrongHttpMethodIs405InTheSameShape) | | NOT RUN |
 | TC-10-08 | A lawyer whose representation has ended (ends_on set) requests that case. | | NOT RUN |
-| TC-10-09 | CasesApiTest#progress_showsJudgeAfterAssignment; FullFlowIntegrationTest#everyEndpointRefusesTheWrongRolesAndAnonymousCallers | | NOT RUN |
-| TC-10-10 | litigant reads progress | | NOT RUN |
-| TC-11-03 | clerk and admin see all | | NOT RUN |
-| TC-11-04 | litigant list | | NOT RUN |
-| TC-11-05 | CaseSummaryResponse.nextHearing is set in CaseService.nextHearing; no dedicated test | | NOT RUN |
+| TC-10-09 | Request progress as JUDGE (assigned and not assigned), CLERK and ADMIN. Already automated: CasesApiTest#progress_showsJudgeAfterAssignment; FullFlowIntegrationTest#everyEndpointRefusesTheWrongRolesAndAnonymousCallers | | NOT RUN |
+| TC-10-10 | Read the progress response as a litigant. Already automated: FullFlowIntegrationTest#registerAssign... (litigant reads progress) | | NOT RUN |
+| TC-11-03 | Main 1-5: GET /api/me/cases as CLERK and as ADMIN. Already automated: CasesApiTest#search_isScopedByRole (clerk and admin see all) | | NOT RUN |
+| TC-11-04 | GET /api/me/cases as LITIGANT. Already automated: CasesApiTest#myCases_forJudgeLawyerAndLitigant (litigant list) | | NOT RUN |
+| TC-11-05 | Check the nextHearing value for a case with a past hearing, an upcoming SCHEDULED hearing and a PENDING hearing. Already automated: CaseSummaryResponse.nextHearing is set in CaseService.nextHearing; no dedicated test | | NOT RUN |
 | TC-11-06 | Ext 3a: call as a judge or lawyer with no cases. | | NOT RUN |
-| TC-11-07 | CasesApiTest#caseDetail_forbiddenOutsideScope_notFoundWhenMissing | | NOT RUN |
+| TC-11-07 | Main 6-7: GET /api/cases/{id} for a case in the list. Already automated: CasesApiTest#caseDetail_forbiddenOutsideScope_notFoundWhenMissing | | NOT RUN |
 | TC-11-09 | Ext 4b: force a repository failure. | | NOT RUN |
-| TC-12-04 | UserApiTest#createValidation_is422_andCreatesNothing | | NOT RUN |
+| TC-12-04 | Ext 5b: send a username over 50 characters and a malformed or oversized nationalId. Already automated: UserApiTest#createValidation_is422_andCreatesNothing | | NOT RUN |
 | TC-12-12 | Ext 10a: force a failure while the profile row is saved during creation. | | NOT RUN |
-| XC-01 | every change type is covered by one of them | | NOT RUN |
-| XC-06 | Checked by reading application-prod.yml: only classpath:db/migration, so no demo seed. Not started with the prod profile against a database | | NOT RUN |
-| XC-07 | no browser/API time-zone check | | NOT RUN |
-| XC-08 | Responses checked in UserApiTest and AuthApiTest; logs not scanned | | NOT RUN |
+| XC-01 | Perform each state change in the system (registration, status update, assignment, hearing proposal, approval, reschedule, adjourn, outcome) and read the case history. Already automated: History asserted in CasesApiTest, AssignmentApiTest, HearingsApiTest and FullFlowIntegrationTest#registerAssign... (every change type is covered by one of them) | | NOT RUN |
+| XC-06 | Start the app with the prod profile. Already automated: Checked by reading application-prod.yml: only classpath:db/migration, so no demo seed. Not started with the prod profile against a database | | NOT RUN |
+| XC-07 | Create a hearing at 10:00 and read it back through the API. Already automated: SeedDataTest#everyDatedHearingIsAValidSlot; SlotRulesTest#nowIsReadFromTheClockInItsOwnZone (no browser/API time-zone check) | | NOT RUN |
+| XC-08 | Search all responses and application logs for passwords, hashes and stack traces. Already automated: Responses checked in UserApiTest and AuthApiTest; logs not scanned | | NOT RUN |
 | XC-11 | Decision D11 (known limitation): as a wrong-role user (e.g. LITIGANT) POST /api/cases with an invalid body, then with a valid body. | | NOT RUN |
 
 ## Part C. Checks run on real PostgreSQL 16
