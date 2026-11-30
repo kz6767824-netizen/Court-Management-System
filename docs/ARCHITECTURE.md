@@ -137,7 +137,7 @@ Never edit a merged migration; add a new one.
 ## 4. API contract (JSON, base path /api, JWT in `Authorization: Bearer <token>`)
 Roles: ADMIN, CLERK, JUDGE, LAWYER, LITIGANT. Errors: HTTP 4xx/5xx with
 `{ "timestamp", "status", "error", "message", "details": [..] }`. 401 not logged in, 403 wrong role/not your case,
-404 missing, 409 business conflict (double-booking, invalid transition), 422/400 validation.
+404 missing, 409 business conflict (double-booking, invalid transition), 422 validation (never 400).
 
 | UC | Method + path | Who | Notes |
 |---|---|---|---|
@@ -150,11 +150,12 @@ Roles: ADMIN, CLERK, JUDGE, LAWYER, LITIGANT. Errors: HTTP 4xx/5xx with
 | 03 | GET /api/cases/{id} | any | 403 if not in scope |
 | 05 | GET /api/cases/{id}/allowed-transitions · PATCH /api/cases/{id}/status `{newStatus,reason}` | CLERK, JUDGE(assigned) | 409 on invalid transition; writes STATUS_UPDATE history |
 | 04 | POST /api/cases/{id}/assignments/judge `{judgeId}` · POST /api/cases/{id}/assignments/counsel `{casePartyId,lawyerId}` | ADMIN | ends previous judge assignment (ended_on) |
-| 06 | GET /api/hearings/available-slots?caseId=&from=&to= · POST /api/hearings `{caseId,scheduledAt,venue}` → PENDING | CLERK | 409 if judge slot taken |
-| 06 | GET /api/hearings/pending · POST /api/hearings/{id}/approve | JUDGE (own cases) | PENDING → SCHEDULED, history entry |
-| 07 | PATCH /api/hearings/{id}/reschedule `{newDateTime,reason}` · PATCH /api/hearings/{id}/adjourn `{reason}` | CLERK | reschedule keeps SCHEDULED; adjourn → ADJOURNED + scheduled_at NULL; history keeps old date |
-| 09 | POST /api/hearings/{id}/outcome `{outcomeType,details}` | JUDGE (own cases) | hearing → COMPLETED; OUTCOME_RECORDED history; one outcome per hearing |
-| 08 | POST /api/cause-lists `{date}` → unpublished preview · POST /api/cause-lists/{id}/publish · GET /api/cause-lists?date= | CLERK create/publish; any role reads published | entries = SCHEDULED hearings on that date, ordered by time; empty list is valid |
+| 06 | GET /api/hearings/available-slots?caseId=&from=&to= · POST /api/hearings `{caseId,scheduledAt,venue?}` → PENDING | CLERK | 409 if judge slot taken, case has no judge, or case is DISPOSED/CLOSED; 422 if the slot breaks the §5 slot rules |
+| 06 | GET /api/hearings/pending · POST /api/hearings/{id}/approve | JUDGE (own cases; `pending` also CLERK, all cases) | PENDING → SCHEDULED, history entry; 409 if not PENDING, case closed, or the slot is already in the past (reschedule first) |
+| D7 | GET /api/hearings?caseId=&status=&date= · GET /api/hearings/{id} | CLERK (all), JUDGE (own cases) | LAWYER/LITIGANT get 403; they see hearings through the case progress view |
+| 07 | PATCH /api/hearings/{id}/reschedule `{newDateTime,reason}` · PATCH /api/hearings/{id}/adjourn `{reason}` | CLERK | reschedule keeps SCHEDULED (PENDING stays PENDING, ADJOURNED → SCHEDULED); adjourn works on SCHEDULED only → ADJOURNED + scheduled_at NULL; history keeps old date; reschedule on a DISPOSED/CLOSED case is 409, adjourn is still allowed |
+| 09 | POST /api/hearings/{id}/outcome `{outcomeType,details}` | JUDGE (own cases), CLERK | hearing → COMPLETED (only from SCHEDULED); OUTCOME_RECORDED history; one outcome per hearing; does not change the case status |
+| 08 | POST /api/cause-lists `{date}` → unpublished preview · POST /api/cause-lists/{id}/publish · GET /api/cause-lists?date= | CLERK create/publish; any role reads published | one list per date: generating again before publishing rebuilds the same list; 409 once published; publishing rebuilds the entries first; entries = SCHEDULED hearings on that date, ordered by time; empty list is valid |
 | 10 | GET /api/cases/{id}/progress | LAWYER, LITIGANT (also JUDGE, CLERK, ADMIN) | status, hearings, outcomes, judge, counsel, history; read-only |
 | 10/11 | GET /api/me/cases | any | each row: caseNumber, parties, caseType, nextHearing, status |
 
@@ -162,7 +163,7 @@ Roles: ADMIN, CLERK, JUDGE, LAWYER, LITIGANT. Errors: HTTP 4xx/5xx with
 - Case status: `FILED → IN_PROGRESS → JUDGMENT_RESERVED → DISPOSED → CLOSED`; also `IN_PROGRESS → DISPOSED`. Nothing else is legal.
 - Hearing status: `PENDING → SCHEDULED → COMPLETED`; `SCHEDULED → ADJOURNED → SCHEDULED` (via reschedule); PENDING cannot be adjourned.
 - Slots: 30-minute slots, 09:00–16:00, Monday–Friday, not in the past. Configurable in application.yml.
-- Double-booking: a judge cannot have two hearings (PENDING or SCHEDULED) at the same `scheduled_at`. Enforced in service (409) and by the DB unique constraint.
+- Double-booking: a judge cannot have two hearings at the same `scheduled_at`. A COMPLETED hearing keeps its date, so its slot stays taken too (D10); ADJOURNED hearings have no date. Enforced in service (409) and by the DB unique constraint.
 - Hearing `judge_id` = the case's current judge assignment. A case with no judge cannot get a hearing (409).
 - Every status change, hearing event, assignment and outcome writes a `case_history_entry` in the SAME transaction. History is append-only.
 - IDs shown to users are `case_number` / `hearing_number` (generated server side, sequential per year).

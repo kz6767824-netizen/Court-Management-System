@@ -96,15 +96,21 @@ export interface AssignJudgeRequest { judgeId: number }
 export interface AssignCounselRequest { casePartyId: number; lawyerId: number }
 
 // UC-06, 07, 09
+export interface HearingOutcomeInfo { outcomeType: string; details?: string | null; recordedAt: string }
 export interface Hearing {
   id: number
   hearingNumber: string
   caseId: number
   caseNumber?: string
+  caseTitle?: string
+  judgeId?: number
+  judge?: string
   scheduledAt: string | null
-  venue?: string
+  venue?: string | null
   status: HearingStatus
+  outcome?: HearingOutcomeInfo | null
 }
+export interface HearingListParams { caseId?: number; status?: HearingStatus; date?: string }
 export interface ProposeHearingRequest { caseId: number; scheduledAt: string; venue?: string }
 export interface RescheduleRequest { newDateTime: string; reason: string }
 export interface AdjournRequest { reason: string }
