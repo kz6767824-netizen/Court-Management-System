@@ -163,7 +163,7 @@ Roles: ADMIN, CLERK, JUDGE, LAWYER, LITIGANT. Errors: HTTP 4xx/5xx with
 - Case status: `FILED → IN_PROGRESS → JUDGMENT_RESERVED → DISPOSED → CLOSED`; also `IN_PROGRESS → DISPOSED`. Nothing else is legal.
 - Hearing status: `PENDING → SCHEDULED → COMPLETED`; `SCHEDULED → ADJOURNED → SCHEDULED` (via reschedule); PENDING cannot be adjourned.
 - Slots: 30-minute slots, 09:00–16:00, Monday–Friday, not in the past. Configurable in application.yml.
-- Double-booking: a judge cannot have two hearings (PENDING or SCHEDULED) at the same `scheduled_at`. Enforced in service (409) and by the DB unique constraint.
+- Double-booking: a judge cannot have two hearings at the same `scheduled_at`. A COMPLETED hearing keeps its date, so its slot stays taken too (D10); ADJOURNED hearings have no date. Enforced in service (409) and by the DB unique constraint.
 - Hearing `judge_id` = the case's current judge assignment. A case with no judge cannot get a hearing (409).
 - Every status change, hearing event, assignment and outcome writes a `case_history_entry` in the SAME transaction. History is append-only.
 - IDs shown to users are `case_number` / `hearing_number` (generated server side, sequential per year).

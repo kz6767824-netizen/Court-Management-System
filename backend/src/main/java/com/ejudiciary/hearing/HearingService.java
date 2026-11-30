@@ -60,8 +60,13 @@ import jakarta.persistence.criteria.Predicate;
 @Transactional
 public class HearingService {
 
-    /** Only these statuses occupy a judge's slot (double-booking rule). */
-    private static final Set<HearingStatus> OCCUPYING = EnumSet.of(HearingStatus.PENDING, HearingStatus.SCHEDULED);
+    /**
+     * Statuses that hold a judge's slot. Every hearing that still has a date holds it: the DB constraint
+     * UNIQUE (judge_id, scheduled_at) covers all statuses, so a COMPLETED hearing keeps its slot too (an ADJOURNED
+     * one has no date). Checking only PENDING and SCHEDULED offered such a slot as free and then failed at the
+     * constraint. See decision D10.
+     */
+    private static final Set<HearingStatus> OCCUPYING = EnumSet.allOf(HearingStatus.class);
     private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("d MMM yyyy HH:mm", Locale.ENGLISH);
     private static final long MAX_SLOT_RANGE_DAYS = 62;
 
