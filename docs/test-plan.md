@@ -4,11 +4,11 @@ Derived from Deliverable 3 (main scenario and Extensions of UC-01 to UC-12), `do
 
 ## How to use this plan
 
-- Run it in Wave 3. For each row fill **Result** with PASS, FAIL or BLOCKED, plus the date and tester initials, for example `PASS 2026-12-10 KZ`.
+- Results are recorded in `docs/test-report.md` (Part A: which automated test covers each case; Part B: manual checklist). For a manual run, fill **Result** with PASS, FAIL or BLOCKED, plus the date and tester initials, for example `PASS 2026-12-10 KZ`.
 - **Type**: `UNIT` is a pure-Java rules test. `API` is a MockMvc or HTTP test against the backend. `UI` is a manual or browser test of the frontend. `DB` is a schema or migration check.
 - **Steps** name the main-scenario step numbers (`Main 5-7`) or the extension code (`Ext 5a`) from Deliverable 3 where they apply.
 - Role names are ADMIN, CLERK, JUDGE, LAWYER and LITIGANT. Unless stated, "401" means no or invalid token and "403" means the wrong role or a case outside the user's scope (contract sections 4 and 6).
-- Validation failures are expected as `422` everywhere (decision D6). Business conflicts are `409`. Rows marked BLOCKED depend on an open question that is still undecided (see the last section).
+- Validation failures are expected as `422` (decision D6). The one exception is a body that cannot be read at all (broken JSON, or an unknown enum value such as an unknown role at login): that returns `400` (TC-01-15). Business conflicts are `409`. A wrong-role user who sends an invalid body gets 422 instead of 403 (D11, XC-11). No row is BLOCKED any more (see the last section).
 - Rows marked *Assumption* are not fixed by the contract. Confirm them when the code is reviewed.
 
 ## UC-01 Authenticate User
@@ -29,6 +29,7 @@ Derived from Deliverable 3 (main scenario and Extensions of UC-01 to UC-12), `do
 | TC-01-12 | UC-01 | API | Call any protected endpoint with no token, a malformed token, and an expired token. | 401 each time. | |
 | TC-01-13 | UC-01 | DB | Load the dev seed and read every user's password_hash. | Every hash is BCrypt. No plain-text passwords stored. | |
 | TC-01-14 | UC-01 | UI | Logged in as one role, open a page that belongs to another role by typing its URL. | The route guard redirects or shows a not-allowed page. The other role's data is not shown. | |
+| TC-01-15 | UC-01 | API | Login with a body that cannot be read: broken JSON, and an unknown role value such as `"role":"KING"`. | 400 with ApiError. No token. (Differs from 422 for missing fields; see D6 note.) | |
 
 ## UC-02 Register New Case
 
@@ -132,6 +133,7 @@ Derived from Deliverable 3 (main scenario and Extensions of UC-01 to UC-12), `do
 | TC-06-22 | UC-06 | API | Send available-slots with from later than to, and for a case without a judge. | 422 for the first. 409 for the second. | |
 | TC-06-23 | UC-06 | API | Send a venue longer than 60 characters. | 422. | |
 | TC-06-24 | UC-06 | UI | Main 1-8 and Ext 8a: select a case, pick a slot, submit, or cancel before submitting. | Free slots shown. Submit creates a pending hearing. Cancel creates nothing. | |
+| TC-06-25 | UC-06 | API | Decision D10: a hearing at 10:00 is COMPLETED. For the same judge, ask for available slots and propose 10:00 again. | 10:00 is not offered as free. Proposing it returns 409 (clash), not a database error. | |
 
 ## UC-07 Reschedule / Adjourn Hearing
 
@@ -246,7 +248,7 @@ Derived from Deliverable 3 (main scenario and Extensions of UC-01 to UC-12), `do
 | TC-12-05 | UC-12 | API | Ext 6a: create a user with an existing username, then with an existing barNumber, nationalId or employeeId. | 409 each time. Nothing stored. | |
 | TC-12-06 | UC-12 | API | Ext 7a: create a user with an invalid role, and PATCH a role to an invalid value. | 422. No change. | |
 | TC-12-07 | UC-12 | API | Main 5: PUT /api/users/{id} to change displayName and contactNo. | 200 with the updated values. | |
-| TC-12-08 | UC-12 | API | Main 7: PATCH /api/users/{id}/role to another valid role. | The new role is applied. The profile data follows the contract decision in OQ-5. BLOCKED until OQ-5 is decided. | |
+| TC-12-08 | UC-12 | API | Main 7: PATCH /api/users/{id}/role to another valid role. | Decision D9: the new role is applied. The new profile row is created only if the user never held that role (fields required, 422 if missing, 409 if the number is taken). The old profile row is kept. Changing back reuses the old row. | |
 | TC-12-09 | UC-12 | API | Main 3: PATCH /api/users/{id}/deactivate. | is_active becomes false. The user can no longer log in. | |
 | TC-12-10 | UC-12 | API | Use a token that was issued before the user was deactivated. | Rejected on the next request (401 or 403). (Requires the JWT filter to check is_active.) | |
 | TC-12-11 | UC-12 | API | Deactivate the administrator's own account. | Rejected (409). Prevents locking everyone out. (Assumption.) | |
@@ -255,6 +257,8 @@ Derived from Deliverable 3 (main scenario and Extensions of UC-01 to UC-12), `do
 | TC-12-14 | UC-12 | API | Update, change role or deactivate a user id that does not exist. | 404. | |
 | TC-12-15 | UC-12 | API | Read every users response. | password_hash is never returned. | |
 | TC-12-16 | UC-12 | UI | Main 1-11 and Ext 9a: create a user, edit them, change role, deactivate, and cancel one operation. | Forms validate. Cancel saves nothing. The list reflects the changes. | |
+| TC-12-17 | UC-12 | API | Decision D9: change the role of the admin's own account, change to the same role, and of a judge with a current assignment, a lawyer with current counsel, a litigant who is a party. | 409 each time. Nothing changes. | |
+| TC-12-18 | UC-12 | API | Decision D9: after a role change use the token issued before it; also PUT /api/users/{id} with username or role in the body. | Old token gives 401. PUT never changes username or role. | |
 
 ## Cross-cutting checks
 
@@ -271,9 +275,11 @@ Derived from Deliverable 3 (main scenario and Extensions of UC-01 to UC-12), `do
 | XC-09 | All | UI | Point the frontend at the backend through the .env API URL and use each page once. | Calls succeed with no CORS errors. Failed calls show readable messages. | |
 | XC-10 | All | API | End-to-end: register, assign judge and counsel, propose, approve, record outcome, generate and publish the cause list, then view as the litigant. | Every step succeeds. The litigant sees the status, hearings, outcome, judge, counsel and history. | |
 
+| XC-11 | All | API | Decision D11 (known limitation): as a wrong-role user (e.g. LITIGANT) POST /api/cases with an invalid body, then with a valid body. | Invalid body: 422 (accepted limitation). Valid body: 403. Nothing is stored either way. | |
+
 ## Open questions and their decisions
 
-Each question affected at least one test case. OQ-1 to OQ-3 and OQ-6 to OQ-10 are decided. OQ-4 is an assumption. OQ-5 is still open.
+Each question affected at least one test case. OQ-1 to OQ-3 and OQ-6 to OQ-10 are decided. OQ-4 is an assumption. OQ-5 is decided (D9).
 
 | ID | Question | Decision |
 |---|---|---|
@@ -281,30 +287,30 @@ Each question affected at least one test case. OQ-1 to OQ-3 and OQ-6 to OQ-10 ar
 | OQ-2 | UC-09 says a clerk may record outcomes; the contract allowed only the judge. | Decided (D2): JUDGE (own cases) or CLERK (any case). History records who did it. |
 | OQ-3 | Two cause lists for the same date. | Decided (D3): one list per date. An unpublished list is regenerated in place. A published list returns 409. V20__cause_list_unique_date.sql adds the unique constraint. |
 | OQ-4 | Does an outcome of JUDGMENT_RESERVED or DISPOSED change the case status? | Assumed, not yet confirmed: no. Status changes only through UC-05. |
-| OQ-5 | PATCH /api/users/{id}/role: what happens to the old profile row and where do the new role's required fields come from? | STILL OPEN. Belongs to UC-12 (k2). Suggested: the request carries the new profile fields and the old profile row is removed. |
+| OQ-5 | PATCH /api/users/{id}/role: what happens to the old profile row and where do the new role's required fields come from? | Decided (D9): the old profile row is kept. The new role's row is created only if the user never held it, and the request must then carry its fields. 409 for own account, same role, current judge, current counsel or party. |
 | OQ-6 | Hearings on DISPOSED or CLOSED cases. | Decided (D4): propose, approve and reschedule return 409. Recording an outcome for an already scheduled hearing stays allowed. |
 | OQ-7 | UC-02 says the clerk enters the case number; the contract generates it. | Decided: the server generates the case number. The Deliverable 3 wording is fixed in the SRS and listed in docs/decisions.md. |
 | OQ-8 | Hearings of a case when its judge is reassigned. | Decided (D5), implemented by c2 in UC-04: open future hearings and ADJOURNED hearings move to the new judge. A clash gives 409 and nothing changes. Past and COMPLETED hearings keep the old judge. |
-| OQ-9 | Validation status code: 422 or 400. | Decided (D6): 422 everywhere for validation. This file expects 422. |
+| OQ-9 | Validation status code: 422 or 400. | Decided (D6): 422 for validation. Unreadable JSON or an unknown enum value is 400 (TC-01-15). This file expects 422 for everything else. |
 | OQ-10 | Deliverable 3 UC-06 repeats the same system step three times (steps 9, 10 and 12). | Decided: fix the wording in the SRS. The API follows the contract: propose gives PENDING, approve gives SCHEDULED. |
 
 ## Traceability summary
 
 | UC | Title | Test cases | Blocked |
 |---|---|---|---|
-| UC-01 | Authenticate User | 14 | 0 |
+| UC-01 | Authenticate User | 15 | 0 |
 | UC-02 | Register New Case | 14 | 0 |
 | UC-03 | Search / Retrieve Case | 12 | 0 |
 | UC-04 | Assign Judge and Lawyer | 15 | 0 |
 | UC-05 | Update Case Status | 13 | 0 |
-| UC-06 | Schedule Hearing | 24 | 0 |
+| UC-06 | Schedule Hearing | 25 | 0 |
 | UC-07 | Reschedule / Adjourn Hearing | 19 | 0 |
 | UC-08 | Generate Cause List | 16 | 0 |
 | UC-09 | Record Hearing Outcome | 17 | 0 |
 | UC-10 | View Case Progress and History | 13 | 0 |
 | UC-11 | View Assigned Cases | 12 | 0 |
-| UC-12 | Manage User Accounts and Roles | 16 | 1 |
-| XC | Cross-cutting | 10 | 0 |
-| | **Total** | **195** | **1** |
+| UC-12 | Manage User Accounts and Roles | 18 | 0 |
+| XC | Cross-cutting | 11 | 0 |
+| | **Total** | **200** | **0** |
 
 Every Extension in Deliverable 3 has at least one row above: 6a, 8a, 8b and 8c (UC-01); 3a, 3b, 5a, 9a and 9b (UC-02); 3a, 5a and 8a (UC-03); 3a, 5a, 7a and 8a (UC-04); 3a, 5a and 6a (UC-05); 3a, 5a, 6a, 8a and 12a (UC-06); 5a, 5b, 7a and 8a (UC-07); 3a, 4a and 7a (UC-08); 3a, 4a, 5a and 6a (UC-09); 2a, 4a and 5a (UC-10); 3a, 4a and 4b (UC-11); 5a, 5b, 6a, 7a, 9a and 10a (UC-12).
