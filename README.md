@@ -9,6 +9,10 @@ lists and record outcomes, and where lawyers and litigants follow their own case
 - Contract and rules: `docs/ARCHITECTURE.md`. Decisions that differ from the deliverables: `docs/decisions.md`.
   Test cases: `docs/test-plan.md`. Demo accounts: `docs/demo-data.md`. Hosting: `docs/deployment.md`.
 
+## Contributors
+
+See [CONTRIBUTORS.md](CONTRIBUTORS.md) for the team members, their roles and who built which part.
+
 ## Run it on your computer
 
 You need Java 17, Maven and Node 18 or newer. No database install is needed (development uses an H2 file).
